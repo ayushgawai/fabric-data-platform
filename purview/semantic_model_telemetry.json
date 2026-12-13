@@ -1,0 +1,19 @@
+{
+  "assetId": "/powerbi/semantic_model",
+  "assetType": "SemanticModel",
+  "classificationTags": [
+    {
+      "name": "Confidential",
+      "label": "Confidential",
+      "classification": "MS.Confidential",
+      "enabledForTribalKnowledge": false
+    }
+  ],
+  "sensitivityLabel": "Confidential",
+  "owner": "bi-team@domain.com",
+  "description": "Power BI semantic model for operations telemetry dashboard with RLS",
+  "lineage": {
+    "upstream": ["/lakehouse/gold/fact_telemetry_hourly", "/lakehouse/gold/dim_device", "/lakehouse/gold/dim_region", "/lakehouse/gold/dim_date"],
+    "downstream": ["/reports/operations_dashboard"]
+  }
+}

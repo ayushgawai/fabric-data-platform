@@ -1,0 +1,13 @@
+{
+  "roleName": "Regional Manager",
+  "members": ["regional.manager@domain.com"],
+  "rules": [
+    {
+      "name": "RegionFilter",
+      "resource": "gold.fact_telemetry_hourly",
+      "filter": "dim_region[region_norm] == USERNAME()",
+      "description": "Filter telemetry to regions assigned to the current user"
+    }
+  ],
+  "description": "Regional managers see only their assigned region"
+}

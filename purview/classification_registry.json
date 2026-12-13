@@ -1,0 +1,59 @@
+{
+  "registryVersion": "1.0",
+  "tenantId": "00000000-0000-0000-0000-000000000000",
+  "classificationDefinitions": [
+    {
+      "id": "MS.Restricted",
+      "name": "Restricted",
+      "description": "Highly sensitive data - unauthorized disclosure could cause severe harm",
+      "color": "#b4009e",
+      "priority": 1
+    },
+    {
+      "id": "MS.Confidential",
+      "name": "Confidential",
+      "description": "Sensitive business data - unauthorized disclosure could cause significant harm",
+      "color": "#0078d4",
+      "priority": 2
+    },
+    {
+      "id": "MS.Internal",
+      "name": "Internal",
+      "description": "Internal business data for authorized personnel only",
+      "color": "#107c10",
+      "priority": 3
+    }
+  ],
+  "assetClassifications": [
+    {
+      "assetId": "/lakehouse/gold/fact_telemetry_hourly",
+      "sensitivityLabel": "Confidential",
+      "classificationTags": ["Restricted"],
+      "retentionDays": 2555
+    },
+    {
+      "assetId": "/lakehouse/silver/telemetry_cleaned",
+      "sensitivityLabel": "Internal",
+      "classificationTags": ["Internal"],
+      "retentionDays": 730
+    },
+    {
+      "assetId": "/lakehouse/bronze/iot_telemetry",
+      "sensitivityLabel": "Internal",
+      "classificationTags": ["Internal"],
+      "retentionDays": 365
+    },
+    {
+      "assetId": "/eventhouse/rawtelemetry",
+      "sensitivityLabel": "Internal",
+      "classificationTags": ["Internal"],
+      "retentionDays": 31
+    },
+    {
+      "assetId": "/powerbi/semantic_model",
+      "sensitivityLabel": "Confidential",
+      "classificationTags": ["Confidential"],
+      "retentionDays": 2555
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "roleName": "Executive",
+  "members": ["ceo@domain.com"],
+  "rules": [
+    {
+      "name": "ReadOnlyAccess",
+      "resource": "*",
+      "filter": "TRUE()",
+      "description": "Full read access across all regions"
+    }
+  ],
+  "description": "Executives have full read-only access to all telemetry data"
+}

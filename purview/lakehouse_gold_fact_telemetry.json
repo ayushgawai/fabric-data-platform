@@ -1,0 +1,19 @@
+{
+  "assetId": "/lakehouse/gold/fact_telemetry_hourly",
+  "assetType": "LakehouseTable",
+  "classificationTags": [
+    {
+      "name": "Restricted",
+      "label": "Restricted",
+      "classification": "MS.Restricted",
+      "enabledForTribalKnowledge": false
+    }
+  ],
+  "sensitivityLabel": "Confidential",
+  "owner": "data-eng@domain.com",
+  "description": "Gold fact table: hourly aggregated IoT telemetry for Power BI consumption",
+  "lineage": {
+    "upstream": ["/notebooks/silver/clean_telemetry", "/lakehouse/silver/telemetry_cleaned"],
+    "downstream": ["/powerbi/semantic_model", "/reports/operations_dashboard"]
+  }
+}

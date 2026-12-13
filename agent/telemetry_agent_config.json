@@ -1,0 +1,52 @@
+{
+  "agentId": "telemetry-data-agent",
+  "name": "Telemetry Data Agent",
+  "description": "Fabric Data Agent for natural-language Q&A over the operations telemetry semantic model",
+  "owner": "data-eng@domain.com",
+  "tenantId": "00000000-0000-0000-0000-000000000000",
+  "workspaceId": "00000000-0000-0000-0000-000000000000",
+  "connections": [
+    {
+      "name": "semantic_model",
+      "type": "PowerBIReport",
+      "semanticModelId": "/powerbi/semantic_model",
+      "queryMode": "DirectLake"
+    },
+    {
+      "name": "lakehouse",
+      "type": "Lakehouse",
+      "lakehouseId": "/lakehouse/gold"
+    }
+  ],
+  "guardrails": {
+    "allowedTopics": [
+      "IoT telemetry metrics",
+      "Device temperature, humidity, pressure readings",
+      "Regional telemetry summaries",
+      "Data quality flags and anomaly counts",
+      "Device uptime and sensor status"
+    ],
+    "blockedTopics": [
+      "Personally identifiable information (PII)",
+      "Device owner personal data",
+      "Credentials and secrets"
+    ],
+    "maxResultRows": 10000,
+    "queryTimeoutSeconds": 30,
+    "requiresApprovalForExport": true
+  },
+  "capabilities": [
+    "time-intelligence",
+    "what-if-analysis",
+    "natural-language-to-DAX",
+    "multi-turn-reasoning",
+    "suggested-questions"
+  ],
+  "suggestedQuestions": [
+    "Which devices had the highest temperature readings in the last 24 hours?",
+    "Show me the average humidity by region for this week.",
+    "How many data quality flags were raised per device last month?",
+    "What is the trend of active devices over the past 7 days?",
+    "Which regions had pressure anomalies exceeding 2 standard deviations?"
+  ]
+}

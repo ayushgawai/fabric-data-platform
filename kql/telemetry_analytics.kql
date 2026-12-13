@@ -1,0 +1,60 @@
+// KQL analytics queries for Eventhouse telemetry data
+
+// 1. Real-time device monitoring - latest reading per device
+.create-or-alter function DeviceLatest() {
+    RawTelemetry
+    | summarize arg_max(event_time, *) by device_id
+    | project device_id, event_time, temperature_c, humidity_pct, pressure_hpa, region
+}
+
+// 2. Hourly aggregation for Power BI
+.create-or-alter function HourlyAggregates() {
+    RawTelemetry
+    | make-series avg_temp=avg(temperature_c), avg_humidity=avg(humidity_pct),
+              avg_pressure=avg(pressure_hpa), event_count=count() default=0
+              on event_time from ago(1d) to now() step 1h by region
+    | mv-expand event_time to typeof(datetime), avg_temp to typeof(real),
+               avg_humidity to typeof(real), avg_pressure to typeof(real),
+               event_count to typeof(long)
+    | project event_time, region, avg_temp, avg_humidity, avg_pressure, event_count
+}
+
+// 3. Anomaly detection using standard deviation
+.create-or-alter function AnomalyDetection() {
+    RawTelemetry
+    | summarize avg_temp=avg(temperature_c), stdev_temp=stdev(temperature_c),
+              avg_press=avg(pressure_hpa), stdev_press=stdev(pressure_hpa),
+              sample_count=count() by region
+    | join kind=inner (
+        RawTelemetry
+        | summarize latest_temp=arg_max(event_time, temperature_c),
+                  latest_press=arg_max(event_time, pressure_hpa) by device_id, region
+    ) on region
+    | extend temp_zscore = (latest_temp - avg_temp) / stdev_temp
+    | extend press_zscore = (latest_press - avg_press) / stdev_press
+    | where abs(temp_zscore) > 2.5 or abs(press_zscore) > 2.5
+    | project device_id, region, temp_zscore, press_zscore, latest_temp, latest_press,
+            avg_temp, stdev_temp
+}
+
+// 4. Materialized view: rolling 5-minute window counts
+.create materialized-view MV_Rolling5Min on table RawTelemetry {
+    RawTelemetry
+    | summarize event_count = count() by bin(event_time, 5m), region
+}
+
+// 5. Regional dashboard summary
+.create-or-alter function RegionalSummary() {
+    RawTelemetry
+    | where event_time > ago(24h)
+    | summarize
+        device_count = dcount(device_id),
+        event_count = count(),
+        avg_temp = avg(temperature_c),
+        max_temp = max(temperature_c),
+        min_temp = min(temperature_c),
+        avg_humidity = avg(humidity_pct),
+        avg_pressure = avg(pressure_hpa)
+      by region
+    | extend time_window = "24h"
+}

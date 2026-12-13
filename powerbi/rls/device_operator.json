@@ -1,0 +1,13 @@
+{
+  "roleName": "Device Operator",
+  "members": ["operator-001@domain.com"],
+  "rules": [
+    {
+      "name": "DeviceFilter",
+      "resource": "gold.fact_telemetry_hourly",
+      "filter": "dim_device[device_id] IN (SELECT device_id FROM dim_device WHERE assigned_to == USERNAME())",
+      "description": "Filter to devices assigned to the current operator"
+    }
+  ],
+  "description": "Device operators see only their assigned devices"
+}

@@ -1,0 +1,108 @@
+{
+  "name": "Telemetry Operations Semantic Model",
+  "version": "1.0.0",
+  "description": "Star-schema semantic model for IoT telemetry in Fabric Power BI",
+  "compatibilityLevel": 1550,
+  "model": {
+    "storageMode": "DirectLake",
+    "culture": "en-US",
+    "tables": [
+      {
+        "name": "fact_telemetry_hourly",
+        "columns": [
+          {"name": "device_id", "dataType": "string"},
+          {"name": "event_date", "dataType": "dateTime"},
+          {"name": "event_hour", "dataType": "int64"},
+          {"name": "region_norm", "dataType": "string"},
+          {"name": "record_count", "dataType": "int64"},
+          {"name": "avg_temp_c", "dataType": "double"},
+          {"name": "min_temp_c", "dataType": "double"},
+          {"name": "max_temp_c", "dataType": "double"},
+          {"name": "avg_humidity", "dataType": "double"},
+          {"name": "avg_pressure_hpa", "dataType": "double"},
+          {"name": "stddev_temp", "dataType": "double"}
+        ]
+      },
+      {
+        "name": "dim_device",
+        "columns": [
+          {"name": "device_id", "dataType": "string"},
+          {"name": "device_tier", "dataType": "string"}
+        ]
+      },
+      {
+        "name": "dim_date",
+        "columns": [
+          {"name": "date_key", "dataType": "int64"},
+          {"name": "event_date", "dataType": "dateTime"},
+          {"name": "year", "dataType": "int64"},
+          {"name": "quarter", "dataType": "int64"},
+          {"name": "month", "dataType": "int64"},
+          {"name": "month_name", "dataType": "string"},
+          {"name": "day_of_week", "dataType": "int64"},
+          {"name": "is_weekend", "dataType": "bool"}
+        ]
+      },
+      {
+        "name": "dim_region",
+        "columns": [
+          {"name": "region_key", "dataType": "int64"},
+          {"name": "region_norm", "dataType": "string"},
+          {"name": "country", "dataType": "string"}
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "rel_device_fact",
+        "fromTable": "dim_device",
+        "fromColumn": "device_id",
+        "toTable": "fact_telemetry_hourly",
+        "toColumn": "device_id",
+        "crossFilteringBehavior": "bothDirections"
+      },
+      {
+        "name": "rel_date_fact",
+        "fromTable": "dim_date",
+        "fromColumn": "event_date",
+        "toTable": "fact_telemetry_hourly",
+        "toColumn": "event_date",
+        "crossFilteringBehavior": "bothDirections"
+      },
+      {
+        "name": "rel_region_fact",
+        "fromTable": "dim_region",
+        "fromColumn": "region_norm",
+        "toTable": "fact_telemetry_hourly",
+        "toColumn": "region_norm",
+        "crossFilteringBehavior": "bothDirections"
+      }
+    ],
+    "roles": [
+      {
+        "name": "Regional Manager",
+        "modelPermission": "read",
+        "dimensionPermissions": [
+          {
+            "dimension": "dim_region",
+            "filterExpression": "dim_region[region_norm] == USERNAME()"
+          }
+        ]
+      },
+      {
+        "name": "Device Operator",
+        "modelPermission": "read",
+        "dimensionPermissions": [
+          {
+            "dimension": "dim_device",
+            "filterExpression": "dim_device[device_id] IN (SELECT device_id FROM dim_device WHERE assigned_to == USERNAME())"
+          }
+        ]
+      },
+      {
+        "name": "Executive",
+        "modelPermission": "read"
+      }
+    ]
+  }
+}

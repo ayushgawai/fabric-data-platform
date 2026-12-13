@@ -1,0 +1,68 @@
+// Power BI Semantic Model - DAX Measures
+// Star schema: fact_telemetry_hourly + dimension tables
+// Works with Power BI .pbit template in this repo
+
+-- Temperature Measures --
+Avg Temperature (C) :=
+AVERAGE(gold.fact_telemetry_hourly[avg_temp_c])
+
+Max Temperature (C) :=
+MAX(gold.fact_telemetry_hourly[max_temp_c])
+
+Min Temperature (C) :=
+MIN(gold.fact_telemetry_hourly[min_temp_c])
+
+Temperature Std Dev :=
+STDEVX.P(gold.fact_telemetry_hourly, gold.fact_telemetry_hourly[avg_temp_c])
+
+-- Calculated: count of readings above alert threshold
+High Temp Alerts :=
+CALCULATE(
+    COUNTROWS(gold.fact_telemetry_hourly),
+    gold.fact_telemetry_hourly[avg_temp_c] > 35
+)
+
+-- Humidity Measures --
+Avg Humidity (%) :=
+AVERAGE(gold.fact_telemetry_hourly[avg_humidity])
+
+High Humidity Alerts :=
+CALCULATE(
+    COUNTROWS(gold.fact_telemetry_hourly),
+    gold.fact_telemetry_hourly[avg_humidity] > 80
+)
+
+-- Pressure Measures --
+Avg Pressure (hPa) :=
+AVERAGE(gold.fact_telemetry_hourly[avg_pressure_hpa])
+
+-- Volume Measures --
+Total Readings :=
+SUM(gold.fact_telemetry_hourly[record_count])
+
+Active Devices :=
+DISTINCTCOUNT(gold.fact_telemetry_hourly[device_id])
+
+-- Time Intelligence --
+Readings vs Prior Week :=
+VAR Current = [Total Readings]
+VAR Prior = CALCULATE([Total Readings], PREVIOUSDAY(gold.dim_date[date]))
+RETURN
+    DIVIDE(Current - Prior, Prior, 0)
+
+Readings Trend (7d) :=
+CALCULATE(
+    [Total Readings],
+    DATESINPERIOD(gold.dim_date[date], MAX(gold.dim_date[date]), -7, DAY)
+)
+
+-- YTD --
+YTD Readings :=
+TOTALYTD([Total Readings], gold.dim_date[date])
+
+-- Target comparison --
+vs Reading Target :=
+VAR Actual = [Total Readings]
+VAR Target = 10000 * COUNTROWS(VALUES(gold.dim_region[region_norm]))
+RETURN
+    DIVIDE(Actual, Target, 0)

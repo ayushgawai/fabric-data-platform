@@ -1,0 +1,19 @@
+{
+  "assetId": "/lakehouse/bronze/iot_telemetry",
+  "assetType": "LakehouseTable",
+  "classificationTags": [
+    {
+      "name": "Internal",
+      "label": "Internal",
+      "classification": "MS.Internal",
+      "enabledForTribalKnowledge": false
+    }
+  ],
+  "sensitivityLabel": "Internal",
+  "owner": "data-eng@domain.com",
+  "description": "Bronze Delta table: raw IoT telemetry from Eventhouse",
+  "lineage": {
+    "upstream": ["/dataflows/bronze_ingest", "/eventhouse/rawtelemetry"],
+    "downstream": ["/notebooks/silver/clean_telemetry"]
+  }
+}

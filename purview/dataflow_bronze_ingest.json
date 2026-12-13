@@ -1,0 +1,15 @@
+{
+  "assetId": "/dataflows/bronze_ingest",
+  "assetType": "Dataflow",
+  "classificationTags": [
+    {
+      "name": "Sensitive",
+      "label": "Sensitive",
+      "classification": "MS.Sensitive",
+      "enabledForTribalKnowledge": false
+    }
+  ],
+  "sensitivityLabel": "Internal",
+  "owner": "data-eng@domain.com",
+  "description": "Bronze layer ingestion dataflow pulling IoT telemetry from Eventhouse into Lakehouse"
+}

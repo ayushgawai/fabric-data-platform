@@ -1,0 +1,37 @@
+// Eventhouse table: RawTelemetry
+// Data source: IoT device stream
+// Retention: 2 years, Hot cache: 31 days
+
+.create table RawTelemetry (
+    device_id: string,
+    event_time: datetime,
+    temperature_c: real,
+    humidity_pct: real,
+    pressure_hpa: real,
+    region: string,
+    payload_json: string,
+    ingestion_time: datetime
+)
+
+.with (
+    folder = "Ingestion",
+    docstring = "Raw IoT telemetry ingested from event stream",
+    retention = {
+        softDeletePeriod = time(730d),
+        partitionKeys = [{"type": "Hash", "keys": ["device_id"], "maxPartitionCount": 4}]
+    }
+)
+
+// Ingest from Eventstream (managed identity)
+.create-or-alter function RawTelemetryIngestion() {
+    RawTelemetry
+    | project
+        device_id,
+        event_time,
+        temperature_c,
+        humidity_pct,
+        pressure_hpa,
+        region = tolower(region),
+        payload_json,
+        ingestion_time = ingestion_time()
+}
